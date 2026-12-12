@@ -1,0 +1,7 @@
+MeetMind Product Planning Meeting
+
+The team met to discuss the launch of the meeting intelligence dashboard. We agreed to use React for the frontend and FastAPI for the backend. The initial dashboard should show summaries, decisions, and action items.
+
+Priya will prepare the UI prototype by Friday. Rahul needs to review the API contract tomorrow. The engineering team should test the file upload flow next week. We decided to keep the first release focused on TXT, PDF, and DOCX transcripts.
+
+There is a concern about processing long transcripts, so the team will implement chunking. The timeline looks good and everyone is confident about the progress. The product owner will share the updated roadmap with the team.

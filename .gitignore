@@ -1,0 +1,29 @@
+
+# Node.js
+node_modules/
+frontend/node_modules/
+
+# Next.js build and cache
+.next/
+frontend/.next/
+out/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Local database
+*.db
+*.sqlite
+*.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db
