@@ -110,35 +110,77 @@ def _textrank(sentences: list[str]) -> list[tuple[float, int, str]]:
         scores = {i: 1 / n for i in range(n)}
     return [(float(scores.get(i, 0)), i, s) for i, s in enumerate(sentences)]
 
+
 def summarize(text: str, max_sentences: int = 3) -> list[str]:
-    """Choose concise, informative sentences; omit greetings and meeting housekeeping."""
+    """Generate a concise extractive summary of the meeting."""
     sentences = split_sentences(text)
+
     if not sentences:
         return []
-    filler = re.compile(r"^(?:good morning|good afternoon|good evening|hello|hi|thanks|thank you|okay|ok|perfect|sure|let'?s discuss|let'?s review|before we finish)\b", re.I)
+
+    filler = re.compile(
+        r"^(?:good morning|good afternoon|good evening|hello|hi|"
+        r"thanks|thank you|okay|ok|perfect|sure|let'?s discuss|"
+        r"let'?s review|before we finish)\b",
+        re.I
+    )
+
     ranked = _textrank(sentences)
     scored = []
+
     for base, idx, sentence in ranked:
         _, body = _body(sentence)
-        if filler.search(body):
-            continue
         words = re.findall(r"\b\w+\b", body)
-        if len(words) < 7:
+
+        if filler.search(body) or len(words) < 7:
             continue
+
         score = base
-        if re.search(r"\b(decided|decision|approved|agreed|confirmed|let'?s include|we will use)\b", body, re.I):
-            score += 0.20
-        if re.search(r"\b(I will|I'll|we will|we'll|must|responsible for)\b", body, re.I):
+
+        # Prioritize important meeting outcomes.
+        if re.search(
+            r"\b(decided|decision|approved|agreed|confirmed|"
+            r"selected|finalized|we will use)\b",
+            body, re.I
+        ):
+            score += 0.25
+
+        # Prioritize commitments and responsibilities.
+        if re.search(
+            r"\b(I will|I'll|we will|we'll|responsible for|"
+            r"assigned to|deadline)\b",
+            body, re.I
+        ):
             score += 0.12
-        if re.search(r"\b(priority|release|feature|performance|complete|deliver|deadline|dashboard)\b", body, re.I):
-            score += 0.07
+
+        # Prioritize project-related discussion.
+        if re.search(
+            r"\b(priority|release|feature|performance|"
+            r"complete|deliver|deadline|dashboard|launch)\b",
+            body, re.I
+        ):
+            score += 0.10
+
+        # Avoid overly long sentences.
         if len(words) > 35:
             score -= min(0.15, (len(words) - 35) * 0.004)
+
         scored.append((score, idx, sentence))
+
     if not scored:
         return sentences[:max_sentences]
-    selected = sorted(scored, key=lambda x: x[0], reverse=True)[:max_sentences]
-    return [s for _, _, s in sorted(selected, key=lambda x: x[1])]
+
+    selected = sorted(
+        scored,
+        key=lambda item: item[0],
+        reverse=True
+    )[:max_sentences]
+
+    # Preserve the original meeting order.
+    selected.sort(key=lambda item: item[1])
+
+    return [sentence for _, _, sentence in selected]
+
 
 def extract_key_points(text: str, summary_sents: list[str], max_points: int = 6) -> list[str]:
     sentences = split_sentences(text)
